@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  biletinolsun:
+    build: .
+    container_name: biletinolsun-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./database:/var/www/html/database
+      - ./logs:/var/log
+      - ./uploads:/var/www/html/uploads
+      - ./ssl:/etc/ssl/certs
+    environment:
+      - PHP_ENV=production
+      - DB_PATH=/var/www/html/database/bilet_sistemi.db
+      - APP_DEBUG=false
+      - APP_URL=https://yourdomain.com
+    networks:
+      - biletinolsun-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  biletinolsun-network:
+    driver: bridge
+
+volumes:
+  database-data:
+  logs-data:
+  uploads-data:
